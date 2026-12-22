@@ -30,6 +30,7 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
   const [finalPrice, setFinalPrice] = useState(0);
   const [profitAmount, setProfitAmount] = useState(0);
   const [calcStep, setCalcStep] = useState(0);
+  const [maxVisitedStep, setMaxVisitedStep] = useState(0);
 
   const addIngredient = (name: string, cost: number) => setIngredients([...ingredients, { id: Date.now(), name, cost }]);
   const removeIngredient = (id: number) => setIngredients(ingredients.filter((item) => item.id !== id));
@@ -55,6 +56,11 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
     { title: "Canal de Venta", subtitle: "Impuestos y comisiones.", component: <Commercialization productPrice={priceForCommissions} onRateChange={setSellingRate} /> },
     { title: "Precio Final", subtitle: "Definí tu ganancia.", component: <PriceCalculator totalCost={totalCost} onPriceChange={(price, profit) => { setFinalPrice(price); setProfitAmount(profit); }} /> },
   ];
+
+  const goToNextStep = () => {
+    setCalcStep(calcStep + 1);
+    setMaxVisitedStep(Math.max(maxVisitedStep, calcStep + 1));
+  };
 
   // --- VALIDACIÓN PARA AVANZAR ---
   const isNextDisabled = () => {
@@ -88,9 +94,14 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
                         <h2 className="text-2xl font-black text-slate-900 mb-1 tracking-tight">{calculatorSteps[calcStep].title}</h2>
                         <p className="text-sm text-slate-500 font-medium">{calculatorSteps[calcStep].subtitle}</p>
                     </div>
-                    <div>
-                        {calculatorSteps[calcStep].component}
-                    </div>
+                    {/* Los pasos ya visitados quedan montados (solo ocultos) para que
+                        no pierdan lo que cargó el usuario. Los no visitados no se
+                        montan, así sus valores por defecto no suman al costo antes de tiempo. */}
+                    {calculatorSteps.slice(0, maxVisitedStep + 1).map((step, i) => (
+                        <div key={step.title} hidden={i !== calcStep}>
+                            {step.component}
+                        </div>
+                    ))}
                 </div>
             </div>
 
@@ -104,7 +115,7 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
                      size="sm"
                      disabled={isNextDisabled()} // <--- AQUÍ ESTÁ EL BLOQUEO
                      className="bg-black hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-lg px-6 h-10 text-sm shadow-lg shadow-slate-200 hover:shadow-xl transition-all"
-                     onClick={() => setCalcStep(calcStep + 1)}
+                     onClick={goToNextStep}
                  >
                      Siguiente <ChevronRight className="ml-1 h-3 w-3" />
                  </Button>
