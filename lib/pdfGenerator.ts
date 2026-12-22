@@ -6,6 +6,7 @@ interface PDFData {
   ingredients: Ingredient[];
   laborCost: number;
   fixedCost: number;
+  sellingExpenses: number; // Comisiones de plataforma y cobro + impuestos
   totalCost: number;
   profit: number;
   finalPrice: number;
@@ -55,9 +56,12 @@ export const generatePDF = (data: PDFData) => {
   // El tipo any[] evita errores estrictos de TS con autotable
   const tableBody: any[] = [
     ...data.ingredients.map(ing => [ing.name, `$ ${ing.cost.toLocaleString("es-AR")}`]),
-    ["", ""],
+    ...(data.ingredients.length > 0 ? [["", ""]] : []),
     ["Mano de Obra", `$ ${Math.round(data.laborCost).toLocaleString("es-AR")}`],
     ["Costos Fijos Unitarios", `$ ${Math.round(data.fixedCost).toLocaleString("es-AR")}`],
+    ...(data.sellingExpenses > 0
+      ? [["Comisiones e impuestos", `$ ${Math.round(data.sellingExpenses).toLocaleString("es-AR")}`]]
+      : []),
     // Fila de total con estilo negrita (as const soluciona el error de build)
     [
       { content: "COSTO TOTAL REAL", styles: { fontStyle: "bold" as const } }, 

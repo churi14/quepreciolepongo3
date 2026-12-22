@@ -21,9 +21,7 @@ interface CostCalculatorProps {
 }
 
 export default function CostCalculator({ businessType, industry, onBack }: CostCalculatorProps) {
-  const [ingredients, setIngredients] = useState<Ingredient[]>([
-    { id: 1, name: "Ej: Harina 000", cost: 1200 },
-  ]);
+  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [laborCost, setLaborCost] = useState(0);
   const [fixedCostPerUnit, setFixedCostPerUnit] = useState(0);
   const [sellingRate, setSellingRate] = useState(0); // % del precio (impuestos + plataforma + medio de cobro)
@@ -161,7 +159,7 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
             <div className="p-4 bg-slate-900 text-white mt-auto text-center">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sugerido</span>
                 <div className="text-2xl font-black my-1">{formatMoney(finalPrice)}</div>
-                <LeadCaptureModal onSuccess={(u) => generatePDF({ ingredients, laborCost, fixedCost: fixedCostPerUnit, totalCost, profit: profitAmount, finalPrice, productName: u.name })} triggerButton={<Button className="w-full mt-2 bg-white text-black hover:bg-slate-200 font-bold rounded-lg h-9 text-xs">Descargar PDF</Button>} />
+                <LeadCaptureModal onSuccess={(u) => generatePDF({ ingredients, laborCost, fixedCost: fixedCostPerUnit, sellingExpenses, totalCost, profit: profitAmount, finalPrice, productName: u.name })} triggerButton={<Button className="w-full mt-2 bg-white text-black hover:bg-slate-200 font-bold rounded-lg h-9 text-xs">Descargar PDF</Button>} />
             </div>
         </div>
     </>
