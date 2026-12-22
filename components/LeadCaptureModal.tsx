@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock, Download, Loader2 } from "lucide-react";
+import { supabase } from "@/lib/supabaseClient";
 
 interface Props {
   onSuccess: (userData: { name: string; email: string }) => void; // Función que se ejecuta cuando completa el form
@@ -26,16 +27,20 @@ export default function LeadCaptureModal({ onSuccess, triggerButton }: Props) {
 
     setLoading(true);
 
-    // --- SIMULACIÓN DE ENVÍO A BASE DE DATOS ---
-    // Acá en el futuro pondremos la conexión a Google Sheets o tu Email.
-    console.log("Nuevo Lead Capturado:", { name, email });
-    
-    // Simulamos una pequeña espera de 1.5 seg para que parezca que procesa
-    setTimeout(() => {
-      setLoading(false);
-      setOpen(false); // Cerramos el modal
-      onSuccess({ name, email }); // ¡DISPARAMOS LA DESCARGA!
-    }, 1500);
+    // Si guardar el contacto falla, el usuario igual recibe su PDF.
+    try {
+      const { error } = await supabase
+        .from("leads")
+        .insert([{ nombre: name, email }])
+        .abortSignal(AbortSignal.timeout(5000));
+      if (error) throw error;
+    } catch (error) {
+      console.error("No se pudo guardar el contacto:", error);
+    }
+
+    setLoading(false);
+    setOpen(false); // Cerramos el modal
+    onSuccess({ name, email }); // ¡DISPARAMOS LA DESCARGA!
   };
 
   return (

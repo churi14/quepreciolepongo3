@@ -6,13 +6,13 @@ const inter = Inter({ subsets: ["latin"] });
 
 // --- AQUÍ ESTÁ LA MAGIA DEL SEO ---
 export const metadata: Metadata = {
-  title: "Que Precio Le Pongo | Calculadora de Costos y Sueldos Reales",
-  description: "Herramienta gratuita para emprendedores y empleados. Calculá el precio de tus productos, costos fijos y verificá si tu sueldo está bien liquidado según convenio.",
-  keywords: ["calculadora de costos", "precio de venta", "sueldo comercio", "paritarias 2025", "emprendedores argentina"],
+  title: "Que Precio Le Pongo | Calculadora de Costos y Precios",
+  description: "Herramienta gratuita para emprendedores. Calculá el precio de tus productos, costos fijos y comisiones.",
+  keywords: ["calculadora de costos", "precio de venta", "emprendedores argentina"],
   authors: [{ name: "En Red Consultora", url: "https://www.enredconsultora.com.ar" }],
   openGraph: {
     title: "Que Precio Le Pongo | Dejá de perder plata",
-    description: "¿Sabés cuánto cobrar tu producto? ¿Sabés si te están pagando bien el sueldo? Calculalo acá gratis.",
+    description: "¿Sabés cuánto cobrar tu producto? Calculalo acá gratis.",
     url: "https://quepreciole pongo.vercel.app", // Asegúrate de que esta URL sea la correcta cuando despliegues
     siteName: "Que Precio Le Pongo",
     locale: "es_AR",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Que Precio Le Pongo",
-    description: "Calculadora de Costos y Sueldos Reales para Argentina.",
+    description: "Calculadora de Costos y Precios para Argentina.",
     images: ["/og-image.png"],
   },
 };

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { User, Users, Utensils, Shirt, Zap, ShoppingBag, HelpCircle, Briefcase } from "lucide-react";
+import { User, Users, Utensils, Shirt, Zap, ShoppingBag, HelpCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,12 +14,11 @@ import {
 
 // COMPONENTES REFACTORIZADOS
 import WelcomeScreen from "@/components/WelcomeScreen";
-import EmployeeCalculator from "@/components/EmployeeCalculator";
 import CostCalculator from "@/components/CostCalculator";
 
 export default function Home() {
   // --- ESTADO DEL FLUJO (Solo nos quedamos con esto en el archivo principal) ---
-  const [viewState, setViewState] = useState<"welcome" | "profile-type" | "profile-industry" | "calculator" | "employee-calculator">("welcome");
+  const [viewState, setViewState] = useState<"welcome" | "profile-type" | "profile-industry" | "calculator">("welcome");
   const [businessType, setBusinessType] = useState("");
   const [industry, setIndustry] = useState("");
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -69,9 +68,9 @@ export default function Home() {
 
       {/* Contenedor Principal */}
       <main className="flex-1 flex items-center justify-center p-4">
-          <div className={`w-full max-w-5xl flex flex-col md:flex-row gap-6 ${viewState === 'employee-calculator' ? 'h-auto' : 'h-[80vh] md:h-[650px]'}`}>
+          <div className="w-full max-w-5xl flex flex-col md:flex-row gap-6 h-[80vh] md:h-[650px]">
               
-              {/* VISTA A: Perfil (Solo/PyME/Empleado) */}
+              {/* VISTA A: Perfil (Solo/PyME) */}
               {viewState === "profile-type" && (
                 <div className="flex-1 bg-white rounded-[2rem] shadow-2xl shadow-slate-200/50 overflow-hidden border border-slate-100 relative flex flex-col ring-1 ring-black/5">
                     <div className="flex flex-col h-full items-center justify-center p-8 animate-in slide-in-from-right-8 duration-500">
@@ -88,10 +87,6 @@ export default function Home() {
                                 <div className="text-left"><h3 className="font-bold text-lg text-slate-900">PyME / Equipo</h3><p className="text-sm text-slate-500">Tengo empleados o socios.</p></div>
                             </button>
 
-                            <button onClick={() => setViewState("employee-calculator")} className="group p-6 border-2 border-slate-100 rounded-2xl hover:border-green-500 hover:bg-green-50/30 transition-all flex items-center gap-4 bg-white md:col-span-2 shadow-sm hover:shadow-md">
-                                <div className="bg-green-100 p-4 rounded-xl shrink-0 group-hover:scale-110 transition-transform"><Briefcase className="h-8 w-8 text-green-600" /></div>
-                                <div className="text-left"><h3 className="font-bold text-lg text-slate-900">Soy Empleado</h3><p className="text-sm text-slate-500">Quiero saber si gano bien.</p></div>
-                            </button>
                         </div>
                         <Button variant="ghost" className="mt-12 text-slate-400 hover:text-slate-600 text-sm" onClick={() => setViewState("welcome")}>← Volver</Button>
                     </div>
@@ -122,14 +117,7 @@ export default function Home() {
                  </div>
               )}
 
-              {/* VISTA C: Calculadora de Sueldo (Empleado) */}
-              {viewState === "employee-calculator" && (
-                 <div className="flex-1 bg-white rounded-[2rem] shadow-2xl shadow-slate-200/50 overflow-hidden border border-slate-100 relative flex flex-col ring-1 ring-black/5">
-                    <EmployeeCalculator onBack={() => setViewState("profile-type")} />
-                 </div>
-              )}
-
-              {/* VISTA D: Calculadora de Costos (Emprendedor) */}
+              {/* VISTA C: Calculadora de Costos (Emprendedor) */}
               {viewState === "calculator" && (
                  <CostCalculator 
                     businessType={businessType} 
@@ -148,7 +136,7 @@ export default function Home() {
             </p>
             <div className="max-w-2xl mx-auto space-y-2">
                 <p className="text-[10px] text-slate-400 leading-relaxed">
-                    <strong>Aviso Legal:</strong> Los cálculos de sueldo son estimativos y se basan en los valores básicos de Convenios Colectivos de Trabajo (CCT) vigentes a Diciembre 2025. Los resultados no constituyen una liquidación oficial de haberes ni sustituyen el asesoramiento de un contador o abogado laboral.
+                    <strong>Aviso Legal:</strong> Los cálculos de costos, impuestos y precios son estimativos y no sustituyen el asesoramiento de un contador.
                 </p>
                 <p className="text-[10px] text-slate-400">Versión Beta 1.0 • Hecho en Argentina 🇦🇷</p>
             </div>

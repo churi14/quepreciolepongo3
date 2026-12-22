@@ -67,6 +67,7 @@ export const generatePDF = (data: PDFData) => {
       { content: "COSTO TOTAL REAL", styles: { fontStyle: "bold" as const } }, 
       { content: `$ ${Math.round(data.totalCost).toLocaleString("es-AR")}`, styles: { fontStyle: "bold" as const } }
     ],
+    ["Ganancia", `$ ${Math.round(data.profit).toLocaleString("es-AR")}`],
   ];
 
   autoTable(doc, {

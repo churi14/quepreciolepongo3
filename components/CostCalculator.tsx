@@ -12,6 +12,7 @@ import PriceCalculator from "@/components/PriceCalculator";
 import FixedCosts from "@/components/FixedCosts";
 import Commercialization from "@/components/Commercialization";
 import { generatePDF } from "@/lib/pdfGenerator";
+import { calculatePrice } from "@/lib/pricing";
 import LeadCaptureModal from "@/components/LeadCaptureModal";
 
 interface CostCalculatorProps {
@@ -25,8 +26,7 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
   const [laborCost, setLaborCost] = useState(0);
   const [fixedCostPerUnit, setFixedCostPerUnit] = useState(0);
   const [sellingRate, setSellingRate] = useState(0); // % del precio (impuestos + plataforma + medio de cobro)
-  const [finalPrice, setFinalPrice] = useState(0);
-  const [profitAmount, setProfitAmount] = useState(0);
+  const [profitMargin, setProfitMargin] = useState(30); // % de ganancia sobre el precio de venta
   const [calcStep, setCalcStep] = useState(0);
   const [maxVisitedStep, setMaxVisitedStep] = useState(0);
 
@@ -35,15 +35,14 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
   
   const totalMaterials = ingredients.reduce((sum, item) => sum + item.cost, 0);
   const productionCost = totalMaterials + laborCost;
-  // El paso "Canal de Venta" ocurre antes de que definas el precio final, así que
-  // usamos el precio final una vez que existe (finalPrice) y mientras tanto una
-  // estimación (2x costo de producción). Como sellingExpenses se recalcula acá
-  // en cada render a partir de finalPrice, en cuanto el usuario ingresa un
-  // precio de mercado real en el último paso, las comisiones/impuestos se
-  // recalculan solos con ese precio (antes quedaban congeladas con la estimación).
-  const priceForCommissions = finalPrice || productionCost * 2;
-  const sellingExpenses = priceForCommissions * sellingRate;
-  const totalCost = productionCost + fixedCostPerUnit + sellingExpenses;
+  // Comisiones, impuestos y ganancia son un % del precio de venta, así que el
+  // precio sale de despejar: precio = costo base / (1 - tasa - margen).
+  const baseCost = productionCost + fixedCostPerUnit;
+  const suggestedPrice = calculatePrice(baseCost, sellingRate, profitMargin / 100);
+  const finalPrice = suggestedPrice ?? 0;
+  const sellingExpenses = finalPrice * sellingRate;
+  const totalCost = baseCost + sellingExpenses;
+  const profitAmount = suggestedPrice === null ? 0 : finalPrice - totalCost;
   
   const formatMoney = (val: number) => val.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
@@ -51,8 +50,8 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
     { title: "Materia Prima", subtitle: `Ingredientes y packaging.`, component: <IngredientList ingredients={ingredients} onAdd={addIngredient} onRemove={removeIngredient} /> },
     { title: "Mano de Obra", subtitle: businessType === "team" ? "Nómina y equipo." : "¿Cuánto vale tu tiempo?", component: businessType === "team" ? <TeamLaborCalculator onCostChange={setLaborCost} /> : <LaborCalculator onCostChange={setLaborCost} /> },
     { title: "Costos Fijos", subtitle: "Gastos mensuales.", component: <FixedCosts onCostChange={setFixedCostPerUnit} /> },
-    { title: "Canal de Venta", subtitle: "Impuestos y comisiones.", component: <Commercialization productPrice={priceForCommissions} onRateChange={setSellingRate} /> },
-    { title: "Precio Final", subtitle: "Definí tu ganancia.", component: <PriceCalculator totalCost={totalCost} onPriceChange={(price, profit) => { setFinalPrice(price); setProfitAmount(profit); }} /> },
+    { title: "Canal de Venta", subtitle: "Impuestos y comisiones.", component: <Commercialization productPrice={finalPrice} onRateChange={setSellingRate} /> },
+    { title: "Precio Final", subtitle: "Definí tu ganancia.", component: <PriceCalculator baseCost={baseCost} sellingRate={sellingRate} suggestedPrice={suggestedPrice} profitMargin={profitMargin} onMarginChange={setProfitMargin} /> },
   ];
 
   const goToNextStep = () => {
@@ -159,7 +158,7 @@ export default function CostCalculator({ businessType, industry, onBack }: CostC
             <div className="p-4 bg-slate-900 text-white mt-auto text-center">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sugerido</span>
                 <div className="text-2xl font-black my-1">{formatMoney(finalPrice)}</div>
-                <LeadCaptureModal onSuccess={(u) => generatePDF({ ingredients, laborCost, fixedCost: fixedCostPerUnit, sellingExpenses, totalCost, profit: profitAmount, finalPrice, productName: u.name })} triggerButton={<Button className="w-full mt-2 bg-white text-black hover:bg-slate-200 font-bold rounded-lg h-9 text-xs">Descargar PDF</Button>} />
+                <LeadCaptureModal onSuccess={(u) => generatePDF({ ingredients, laborCost, fixedCost: fixedCostPerUnit, sellingExpenses, totalCost, profit: profitAmount, finalPrice, productName: u.name })} triggerButton={<Button disabled={finalPrice <= 0} className="w-full mt-2 bg-white text-black hover:bg-slate-200 font-bold rounded-lg h-9 text-xs">Descargar PDF</Button>} />
             </div>
         </div>
     </>
